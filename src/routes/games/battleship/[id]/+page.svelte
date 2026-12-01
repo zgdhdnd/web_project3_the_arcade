@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import BattleBoard from '#lib/components/battleship/BattleBoard.svelte';
 	import Legend from '#lib/components/battleship/Legend.svelte';
+	import ShipPlacer from '#lib/components/battleship/ShipPlacer.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -28,10 +29,10 @@
 		if (game.status === 'waiting') {
 			return me.ready
 				? 'Your ships are locked in. Waiting for an opponent to join.'
-				: 'Waiting for an opponent. Lock in your ships while you wait.';
+				: 'Waiting for an opponent. Arrange your ships while you wait.';
 		}
 		if (game.status === 'placing') {
-			return me.ready ? `Waiting for ${opponent?.username} to place their ships.` : 'Lock in your ships to start the game.';
+			return me.ready ? `Waiting for ${opponent?.username} to place their ships.` : 'Place your ships, then lock them in.';
 		}
 		return myTurn ? 'Your turn. Pick a square on the enemy board.' : `${opponent?.username} is taking their shot.`;
 	});
@@ -60,13 +61,8 @@
 
 {#if placing && me}
 	<section aria-labelledby="placing-heading">
-		<h2 id="placing-heading">Your fleet</h2>
-		<p>The server placed your ships at random. Lock them in to start the game.</p>
-		<BattleBoard kind="fleet" caption="Your fleet" board={game.boards[me.id]} />
-		<form class="lock" method="POST" action="?/ships" use:enhance>
-			<input type="hidden" name="ships" value={JSON.stringify(game.boards[me.id].ships)} />
-			<button class="button" type="submit">Lock in my ships</button>
-		</form>
+		<h2 id="placing-heading">Place your fleet</h2>
+		<ShipPlacer initialShips={game.boards[me.id].ships} />
 	</section>
 {:else if showBoards}
 	<div class="boards">
@@ -124,10 +120,6 @@
 
 	.over {
 		border-left-color: var(--color-success);
-	}
-
-	.lock {
-		margin-top: var(--space-3);
 	}
 
 	.error {
